@@ -1,0 +1,143 @@
+---
+title: |
+  | DS311
+  | Exploratory Data Analysis
+subtitle: "| --------------------------------------------------\n| Multivariate Relationships and Dimensionality Reduction in R: A Learning Portfolio\n|
+  --------------------------------------------------\n"
+output: 
+  pdf_document: default
+
+header-includes:
+- \usepackage{graphicx}
+- \usepackage{titling}
+- \pretitle{\begin{center}\LARGE\includegraphics[width=4cm]{Ds_logo.png}\\[\bigskipamount]}
+- \posttitle{\end{center}}
+---
+
+# Overview
+
+
+This learning portfolio covers how to explore and analyze relationships involving multiple variables in R, and
+how to apply dimensionality reduction techniques to simplify complex datasets. We will discuss strategies
+for visualizing multivariate data (and how to avoid common pitfalls like overplotting), introduce **Principal Component Analysis (PCA)** and **Factor Analysis** for reducing dimensionality, and emphasize best
+practices for interpreting these analyses in real-world contexts. Throughout, we use hands-on R examples to
+illustrate concepts, culminating in a case study of student academic performance. By the end, you should
+be able to conduct an exploratory multivariate analysis, apply PCA and factor analysis in R, and draw
+meaningful conclusions from the results.
+
+## Prerequisites
+
+- **Basic R Knowledge:** You should be comfortable with basic R operations, including creating data
+frames, subsetting, and using functions. Familiarity with basic plotting and the concept of a correlation
+is helpful.
+
+- **Statistical Concepts:** Understanding of terms like *mean, variance, correlation*, and *factor* will be
+useful. Prior exposure to the idea of principal components or eigenvalues is a plus but not required.
+
+- **R Setup:** Make sure you have R (and ideally RStudio) installed. We’ll use both base R and the
+tidyverse (especially ggplot2 for plots and dplyr for data manipulation). You can install the tidyverse
+package with install.packages("tidyverse"). We will also use functions from base R’s **stats**
+package (prcomp() for PCA and factanal() for factor analysis), which come pre-installed with R.
+
+- **Data:** We will work with a publicly available *Student Performance* dataset (UCI Machine Learning
+Repository) covering student achievement in secondary school. The dataset includes multiple variables on student demographics, family background, study habits, and grades, which makes it ideal for
+practicing multivariate analysis. We will access this dataset directly in R during the examples and lab.
+
+
+*(If you plan to follow along, ensure your R environment has internet access to fetch the dataset or download*
+*it locally from the UCI repository. No other external data is required, and we will also demonstrate using*
+*built-in datasets when appropriate.)*
+
+
+
+## Section 1: Exploring Multivariate Relationships
+
+
+Understanding **multivariate relationships** means examining how more than two variables relate to each
+other simultaneously. This is an extension of bivariate analysis (just two variables at a time) to higher
+dimensions. For example, in a student dataset, a *bivariate* question might be “How do study time and exam
+score relate?” whereas a *multivariate* question could be “How do study time, class absences, and parental
+education **together** relate to exam scores?” Analyzing multivariate relationships can reveal deeper insights,
+but it is also more challenging—human beings cannot easily visualize data beyond three dimensions, so we
+need special techniques to explore these relationships effectively.
+
+
+
+**Visualizing Multiple Variables**
+A first step in multivariate analysis is often to look at **pairwise relationships** among variables as an
+approximation. We can create multiple bivariate plots or compute correlations for each pair of variables.
+One common tool is the **scatterplot matrix**, which shows scatterplots for every pair of variables in a grid
+layout. Another tool is the **correlation matrix**, which quantifies the linear relationship between every pair
+of variables.
+
+Let’s start with an example. We’ll use a subset of the student performance data focusing on numeric variables
+for simplicity (e.g., exam scores, study time, absences, etc.). First, we load the data and select a few relevant
+columns:
+
+
+```{r setup, echo=FALSE}
+# Load necessary package
+library(tidyverse)
+```
+
+```{r}
+url <-"https://raw.githubusercontent.com/arunk13/MSDA-Assignments/master/IS607Fall2015/Assignment3/student-mat.csv"
+student <- read.csv(url, sep = ";")
+
+# Select a subset of numeric variables for exploration
+numeric_vars <- c("G1", "G2", "G3", "studytime", "failures", "absences", "Medu", "Fedu")
+student_sub <- student[ , numeric_vars]
+
+
+# Quick peek at the data
+dim(student_sub) # dimensions of the subset
+
+```
+
+```{r}
+head(student_sub, 3) # first 3 rows
+```
+
+Running the above, we see our subset has 395 observations (students) and 8 variables. The variables are:
+
+
+- **G1, G2, G3:** First, second, and final period grades (numeric, 0-20 scale).
+- **studytime:** Weekly study time (ordinal, 1-4 scale where 1 = “<2 hours”, 4 = “>10 hours”).
+- **failures:** Number of past class failures (numeric count).
+- **absences:** Number of school absences.
+- **Medu, Fedu:** Mother’s and father’s education level (0 = none, 4 = higher education).
+
+
+These variables vary in scale and type (some are truly numeric, others are ordered categories encoded as
+numbers), but for exploration we’ll treat them as numeric where it makes sense (e.g., studytime is ordinal
+but we can still compute correlations on its numeric codes).
+
+**Pairwise Correlations:** A quick way to identify strong relationships is the correlation matrix. Let’s
+compute the correlation matrix for these variables:
+
+```{r}
+cor_matrix <- cor(student_sub, use = "complete.obs")
+round(cor_matrix, 2)
+```
+
+This gives a table of correlation coefficients (rounded to 2 decimals for clarity). For example, you might
+observe that G1, G2, and G3 are all very highly correlated (coefficients often above 0.8). This makes sense:
+a student who does well in the first period tends to do well in the second and final periods too. Indeed, if
+we check, G3 (final grade) has a strong positive correlation with G2 and G1 (e.g., around 0.85-0.90, meaning
+a linear relationship is quite strong). We also see that failures (number of past failures) is negatively
+correlated with grades (for instance, failures vs G3 might be around -0.35 or so), indicating that more past
+failures tends to accompany lower final grades. Similarly, absences likely shows a negative correlation with
+grades (students who skip more classes generally perform worse). On the other hand, parental education
+(Medu, Fedu) may show a mild positive correlation with student grades — higher parental education could
+be associated with slightly better student performance, which aligns with common expectations..
+
+
+
+  **Check-in:** Why do we look at pairwise correlations as a first step in multivariate analysis?
+  **Answer:** It helps identify strong relationships between variables that we might want to investigate               further. In a multivariate context, pairwise correlations are a quick diagnostic to spot
+  patterns (or multicollinearity) among variables. However, they don’t tell the whole story when
+  more than two variables interact.
+
+
+
+

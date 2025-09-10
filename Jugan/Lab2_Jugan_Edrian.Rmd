@@ -1,0 +1,168 @@
+---
+title: |
+  | DS311
+  | Exploratory Data Analysis
+subtitle: "| --------------------------------------------------\n| Laboratory 2\n|
+  --------------------------------------------------\n"
+output: 
+  pdf_document: default
+
+header-includes:
+- \usepackage{graphicx}
+- \usepackage{titling}
+- \pretitle{\begin{center}\LARGE\includegraphics[width=4cm]{Ds_logo.png}\\[\bigskipamount]}
+- \posttitle{\end{center}}
+---
+
+
+    
+
+```{r setup, include=FALSE}
+library(tidyverse) # loads dplyr, ggplot2, etc.
+library(palmerpenguins) # loads the Palmer Penguins dataset for the lab
+```
+
+
+
+
+## 1. Identify Variables:
+
+We want to investigate if there are differences in penguin body mass between species. In this context, what would be the independent and dependent variables? (State which variable is independent and which is dependent for this question.)
+
+
+```{r}
+dim(penguins)
+```
+
+```{r}
+head(penguins, 5)
+```
+
+```{r}
+str(penguins)
+```
+
+```{r}
+summary(penguins)
+```
+
+
+- Independent Variables species
+(categorical: Adelie, Chinstrap, Gentoo)
+
+- Dependent Variable body_mass_g
+(numerical, measure in grams)
+
+- Interpretation: Species is what we group by(the factorthat might cause differences), and the body_mass_g is the outcome we measure.
+
+
+
+
+
+## 2. Summary Statistics:
+
+Calculate basic summary statistics for the penguins’ body mass (the
+body_mass_g variable). Specifically, find the mean, median, and standard deviation of body mass
+in the entire dataset. (Ignore any missing values in calculations.
+
+
+
+```{r}
+summary(penguins$body_mass_g, na.rm=TRUE)
+```
+
+**STANDARD DEVIATION OF BODY MASS**
+```{r}
+sd(penguins$body_mass_g, na.rm = TRUE)
+```
+
+
+
+**MEAN OF BODY MASS PER SPECIES:**
+
+```{r}
+penguins %>% group_by(species) %>% summarize(mean_body_mass = mean(body_mass_g,
+na.rm=TRUE))
+```
+
+**STANDARD DEVIATION OF BODY MASS PER SPECIES:**
+
+```{r}
+penguins %>% group_by(species) %>% summarize(sd_body_mass = sd(body_mass_g,
+na.rm=TRUE))
+```
+**MEDIAN OF BODY MASS PER SPECIES:**
+
+
+```{r}
+penguins %>% group_by(species) %>% summarize(median_body_mass = median(body_mass_g,
+na.rm=TRUE))
+```
+
+
+
+## 3. Category Counts:
+
+How many penguins of each species are in the dataset? Provide the count for
+each species (Adelie, Chinstrap, Gentoo).
+
+```{r}
+penguins %>% count(species)
+```
+
+- The count of each species(Adelie : 152, Chinstrap : 68 and Gentoo : 124 )
+
+## 4. Histogram:
+
+Plot a histogram of the penguins’ body mass. Describe the distribution shape you observe
+(for example, is it symmetric, skewed, bimodal, etc.?).
+
+
+```{r}
+hist(penguins$body_mass_g,
+    main="Distribution of Body Mass",
+    xlab="Body Mass (cm)", col="pink")
+```
+
+- The histogram is roughly symmetric but slightly bimodal.
+
+
+
+## 5. Hypothesis Test:
+
+Perform a one-sample t-test on body_mass_g. Test whether the average penguin
+body mass is 4500 grams (H0: mean = 4500) at the 5% significance level. State the null and
+alternative hypotheses in words, and conclude whether the data provide evidence that the true mean
+body mass is different from 4500 g.
+
+- Null Hypothesis(H0): The true mean body mass is 4500g
+
+- Alternative Hypothesis(H1):The true mean body mass is different from 4500g
+
+```{r}
+t.test(penguins$body_mass_g, mu=4500)
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
